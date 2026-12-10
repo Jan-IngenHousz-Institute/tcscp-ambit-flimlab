@@ -94,3 +94,7 @@ Hand those to the person as steps to try.
   `.venv`, and build releases only through the workflow or `build_phi2gui.bat`.
 - `flimgui` writes `flimgui_settings.json` into the repository root, which git ignores. The phi2 GUI
   keeps its settings and API keys in `%APPDATA%\phi2gui\phi2gui.json`, or the platform's equivalent.
+
+## Releases
+
+Releases follow the org standard in [RELEASES.md](https://github.com/Jan-IngenHousz-Institute/.github/blob/main/RELEASES.md), and the `Release standard` check enforces it. Change that page before adding a release pin, gate or mechanism here.

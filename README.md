@@ -8,15 +8,15 @@ not change when chloroplasts move or the leaf's absorbance shifts.
 This repository runs an AMBIT fluorimeter and a FLIM LABS TCSPC set-up together, so one
 measurement gives phi2 from both the intensity and the lifetime.
 
-![AMBIT–TCSPC adapter](docs/ambit-tcscp-adapter.png)
-
 ## Versions
 
 Version 1 is the set-up this page describes. The laser and the SPAD reach the leaf through separate
-ports of the jig, and the laser runs freely at 80 MHz. Releases numbered 1.x belong to it.
+ports of the jig, and the laser runs freely at 80 MHz. Releases numbered 1.x belong to it. Its
+architecture page and adapter picture stay in
+[v1.0.0](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/tree/v1.0.0).
 
 Version 2 is in preparation. One bifurcated fibre replaces the two ports, and a Raspberry Pi Pico
-gates the laser in short bursts.
+gates the laser in short bursts. [docs/optical-jig-v2](docs/optical-jig-v2) describes the optics.
 
 ## Wiring
 

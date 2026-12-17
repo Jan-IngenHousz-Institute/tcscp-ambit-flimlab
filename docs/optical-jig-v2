@@ -1,0 +1,32 @@
+SPAD and laser from FLIMLab have FC/PC optical connector.
+The laser is 488 nm 
+The SPAD is red shifted and filtered with a RG9 LP filter
+
+This documents describe the new measuring jig using one bifurcated fibre in the excitation port. One leg takes the laser to the leaf. The other takes the leaf's fluorescence through the RG9 to the SPAD. Every optical part comes from a catalogue, and the jig prints as it is.
+
+Nobody has built or measured this yet. The part numbers come from search results, because the Thorlabs product pages would not load. [Still to confirm](#still-to-confirm) lists what to check before ordering.
+
+## The chain
+
+```
+Laser FC/PC -- single-mode patch -- ADAFCSMA1 sleeve -- leg 1 --+
+                                                                +-- common SMA905 end -- jig insert -- leaf
+SPAD FC/PC -- Ø50 µm FC/PC-SMA905 patch -- FOFMS/M -- leg 2 ----+
+                                           RG9 + ND
+```
+
+Both fibres end side by side in the common ferrule, their centres a fraction of a millimetre apart. At the jig's 37 to 48 mm standoff a 0.22 NA cone is 17 mm wide or more, so the laser spot and the detection field cover the same patch of leaf. The laser leg may underfill its NA. That makes the laser spot smaller and keeps it inside the detection field.
+
+Laser and fluorescence travel in separate fibres. Back-reflections from the laser's connectors stay in leg 1 and never reach the SPAD.
+
+
+## Sources
+
+- `docs/SPAD-manual.pdf` and `docs/PLD-manual.pdf` in this repository
+- [Thorlabs: bifurcated fiber bundles, 2 fibers](https://www.thorlabs.com/bifurcated-fiber-bundles-2-fibers)
+- [Thorlabs: BFY105LS02](https://www.thorlabs.com/item/BFY105LS02)
+- [Thorlabs: multimode fiber optic filter and attenuator mounts](https://www.thorlabs.de/newgrouppage9.cfm?objectgroup_id=10066)
+- [Thorlabs: FOFMF, the FC/PC version of the filter mount](https://www.thorlabs.com/item/FOFMF)
+- [3DOptix listing for FOFMS/M](https://3doptix.com/catalog/optomechanics/mount-accessories/thorlabs/FOFMS%2FM)
+- [Thorlabs catalogue page listing ADAFCSMA1](https://thorlabs.com/catalogpages/Obsolete/2024/ADASC1.pdf)
+- [FLIM LABS: single photon detectors](https://www.flimlabs.com/products/single-photon-detectors/)

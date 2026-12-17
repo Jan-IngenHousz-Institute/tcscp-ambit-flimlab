@@ -9,9 +9,9 @@ what only the set-up can test.
 
 | Path | What it is | Read first |
 | --- | --- | --- |
-| `scripts/ambit-gate/` | Measurement and analysis library, one module per experiment, and the numbered notebooks | `docs/architecture.md` |
-| `scripts/ambit-gate/phi2gui/` | The phi2 GUI in PySide6, the actinic-pauses measurement with upload to openJII | `docs/architecture.md`, `docs/openjii-upload.md` |
-| `flimgui/` | A separate live FLIM GUI for the Felix alone. `ambit_gate` also imports its `fitting.py`. | `docs/architecture.md` |
+| `scripts/ambit-gate/` | Measurement and analysis library, one module per experiment, and the numbered notebooks | [architecture.md in v1.0.0](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/blob/v1.0.0/docs/architecture.md) |
+| `scripts/ambit-gate/phi2gui/` | The phi2 GUI in PySide6, the actinic-pauses measurement with upload to openJII | [architecture.md in v1.0.0](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/blob/v1.0.0/docs/architecture.md), `docs/openjii-upload.md` |
+| `flimgui/` | A separate live FLIM GUI for the Felix alone. `ambit_gate` also imports its `fitting.py`. | [architecture.md in v1.0.0](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/blob/v1.0.0/docs/architecture.md) |
 | `packaging/`, `build_phi2gui.bat`, `.github/workflows/gui-release.yml` | The standalone builds for Windows, Linux and macOS, and the automatic releases | `docs/releasing.md` |
 | `CAD/` | The light-tight leaf jig in FreeCAD | `CAD/README.md` |
 | `docs/` | Developer pages and the vendor manuals | `docs/README.md` |

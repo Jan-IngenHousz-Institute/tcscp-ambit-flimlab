@@ -10,6 +10,14 @@ measurement gives phi2 from both the intensity and the lifetime.
 
 ![AMBIT–TCSPC adapter](docs/ambit-tcscp-adapter.png)
 
+## Versions
+
+Version 1 is the set-up this page describes. The laser and the SPAD reach the leaf through separate
+ports of the jig, and the laser runs freely at 80 MHz. Releases numbered 1.x belong to it.
+
+Version 2 is in preparation. One bifurcated fibre replaces the two ports, and a Raspberry Pi Pico
+gates the laser in short bursts.
+
 ## Wiring
 
 - The Felix runs on a 5 V supply. The SPAD and the laser run on 9 V or on USB-C.

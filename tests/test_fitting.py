@@ -12,8 +12,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from flimgui.fitting import ReconvModel, average_lifetimes, fit_decay  # noqa: E402
-from flimgui.irf import IRF  # noqa: E402
+from flimcore.fitting import ReconvModel, average_lifetimes, fit_decay  # noqa: E402
+from flimcore.irf import IRF  # noqa: E402
 
 RNG = np.random.default_rng(1)
 

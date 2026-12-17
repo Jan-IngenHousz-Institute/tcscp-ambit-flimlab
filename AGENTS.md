@@ -9,14 +9,17 @@ what only the set-up can test.
 
 | Path | What it is | Read first |
 | --- | --- | --- |
-| `scripts/ambit-gate/` | Measurement and analysis library, one module per experiment, and the numbered notebooks | `docs/architecture.md` |
-| `scripts/ambit-gate/phi2gui/` | The phi2 GUI in PySide6, the actinic-pauses measurement with upload to openJII | `docs/architecture.md`, `docs/openjii-upload.md` |
-| `flimgui/` | A separate live FLIM GUI for the Felix alone. `ambit_gate` also imports its `fitting.py`. | `docs/architecture.md` |
-| `packaging/`, `build_phi2gui.bat`, `.github/workflows/gui-release.yml` | The standalone builds for Windows, Linux and macOS, and the automatic releases | `docs/releasing.md` |
+| `scripts/ambit-gate/` | Measurement and analysis library, one module per experiment, and the numbered notebooks | [architecture.md in v1.0.0](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/blob/v1.0.0/docs/architecture.md) |
+| `flimcore/` | Decay fitting and stored IRFs, without Qt. `ambit_gate` imports its `fitting.py`. | The module docstrings |
+| `packaging/`, `.releaserc.json` | The parts of the release pipeline that version 2 will reuse. Nothing runs them now. | `docs/releasing.md` |
 | `CAD/` | The light-tight leaf jig in FreeCAD | `CAD/README.md` |
 | `docs/` | Developer pages and the vendor manuals | `docs/README.md` |
 
 `README.md` is for the people who use the set-up. Developer detail goes in `docs/`.
+
+The repository is between versions. Version 1, with the phi2 GUI and flimgui, stays in the tag
+`v1.0.0`. Version 2 has no app yet. Its optics are in `docs/optical-jig-v2`, and a Raspberry Pi Pico
+will gate the laser.
 
 ## Setup and checks
 
@@ -36,16 +39,12 @@ group installs nothing.
 These checks work without instruments, on Linux and macOS too:
 
 - `uv run ruff check .` and `uv run ruff format --check .` are the `lint` check CI runs.
-- `uv run pytest -q` covers fitting, the upload row and access rules, and the version stamp.
-- From `scripts/ambit-gate`, `QT_QPA_PLATFORM=offscreen uv run python -m phi2gui --smoke-test
-  /tmp/phi2gui-ok.txt` writes `ok <version>` once Qt, pylibtdc and the main window load.
-- `QT_QPA_PLATFORM=offscreen uv run python -m flimgui --sim` runs flimgui on a simulated Felix. It
-  runs until killed, so a `timeout` exit means it started.
+- `uv run pytest -q` covers fitting, the bundle check and the driver download.
 - `chop_sim.simulate_run(out_dir, ambit_chop.phi2_protocol(100))` writes a synthetic chopped run
   with its known truth for `ambit_chop.analyse`. It is a library without a CLI, and its docstring
   has the example.
-- `uv run python -m phi2gui --open <run folder>` re-analyses a saved run. Run folders are not in git,
-  so ask the person for one.
+- From `scripts/ambit-gate`, `ambit_pause.analyse_pauses(run_dir, irf)` re-analyses a saved run. Run
+  folders are not in git, so ask the person for one.
 
 A measurement, the driver install and anything that talks to the AMBIT or the Felix need the set-up.
 Hand those to the person as steps to try.
@@ -59,41 +58,27 @@ Hand those to the person as steps to try.
   constraint. Match that, and keep units in names, such as `t_s`, `bin_ps`, `window_s`, `laser_hz`.
 - **Notebooks** go through nbstripout, set in `.gitattributes`, so their outputs never reach a commit.
 - **Dependencies** change with `uv add` and `uv remove`. Commit `pyproject.toml` and `uv.lock` together.
-- **PR titles are Conventional Commits**, such as `feat(upload): ...`, `fix(gui): ...`, `ci: ...` or
+- **PR titles are Conventional Commits**, such as `feat(pico): ...`, `fix(fitting): ...`, `ci: ...` or
   `docs: ...`. GitHub squash-merges every PR with its title as the commit subject, and
   semantic-release turns those subjects into the next version: `feat` releases a minor, `fix`,
   `perf` and `revert` a patch, `!` a major, and the other types nothing. Pick the type for what the
-  change does for the people using the app, because it decides whether they get a release.
+  change does for the people using the app, because it decides whether they get a release. No release
+  job runs until version 2 has an app, and the first one will publish 2.0.0.
 - **Pull requests** are the only way into `main`, and a ruleset lets nobody bypass that. The
-  required checks are `PR title`, `lint`, `test` and the three `Build (...)` jobs, as
-  `docs/releasing.md` lists. Nobody edits the version, and `__version__` stays `0.0.0` in git.
+  required checks are `Validate PR title`, `Release standard / Check`, `lint`, `test` and the three
+  `Build (...)` jobs, as `docs/releasing.md` lists. Nobody edits a version by hand.
 - **Ruff** lints and formats everything, with a line length of 120 and the rules in
   `pyproject.toml`.
-- **Self-contained builds.** A standalone zip carries everything except the operating system's own
-  libraries. `packaging/check_bundle.py` fails a Linux or macOS build that misses one, and the
-  smoke test starts every build on a fresh runner.
 - **Plain prose.** Docs follow openJII's unslop rules: no em dashes and no parentheses in prose,
   active voice, sentence-case headings.
-- `.bat` files are Windows batch files with CRLF line endings, set in `.gitattributes`. Keep them
-  compatible with cmd.
 
 ## Gotchas
 
-- Worker results reach the window through Qt signals. Connect `Task.done` and `Task.failed` to
-  bound `MainWindow` methods. A lambda runs on the worker thread and crashes when it touches a
-  widget. Return extra data from the task as a tuple.
-- `phi2gui/app.py` selects matplotlib's Agg backend before it imports the analysis modules. Keep
-  that order.
-- Renaming or retyping a key of the uploaded row breaks existing openJII tables. Raise
-  `upload.ROW_FORMAT` and change `DEFAULT_TABLE`, as `docs/openjii-upload.md` describes.
-- Test uploads on openJII dev with a dev API key and a `QA-<date>-` experiment. Production keys
-  belong to the people measuring.
 - A Felix opens in one program at a time, so close TDC-Software first. The AMBIT takes at most 16
   `arrun` lines, `ambit_gate.MAX_SEGMENTS`.
-- Conda's Python makes PySide6 fail with "DLL load failed while importing QtWidgets". Use uv's
-  `.venv`, and build releases only through the workflow or `build_phi2gui.bat`.
-- `flimgui` writes `flimgui_settings.json` into the repository root, which git ignores. The phi2 GUI
-  keeps its settings and API keys in `%APPDATA%\phi2gui\phi2gui.json`, or the platform's equivalent.
+- What version 1 learned about Qt threads, conda's DLLs and openJII uploads is in
+  [AGENTS.md in v1.0.0](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/blob/v1.0.0/AGENTS.md).
+  Read it before building version 2's app.
 
 ## Releases
 

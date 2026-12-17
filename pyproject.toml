@@ -1,18 +1,15 @@
 [project]
 name = "tcscp-ambit-flimlab"
 version = "0"
-description = "AMBIT + Felix TCSPC: PSII quantum yield from fluorescence intensity and lifetime, with the phi2 GUI"
+description = "AMBIT + Felix TCSPC: PSII quantum yield from fluorescence intensity and lifetime"
 readme = "README.md"
 # pylibtdc ships cp313 wheels and the standalone build is made with 3.13
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "numpy>=1.26",
     "scipy>=1.11",
-    "PySide6>=6.6",
-    "pyqtgraph>=0.13",
     "matplotlib>=3.8",
     "pyserial>=3.5",
-    "requests>=2.31",
 ]
 
 [dependency-groups]
@@ -54,5 +51,5 @@ ignore = ["E501", "E731", "B905"]
 [tool.ruff.lint.isort]
 known-first-party = [
     "ambit_chop", "ambit_gate", "ambit_pause", "blank_dose", "chop_sim", "fvfm_lifetime",
-    "phi2_lifetime", "reconv", "flimgui", "phi2gui",
+    "phi2_lifetime", "reconv", "flimcore",
 ]

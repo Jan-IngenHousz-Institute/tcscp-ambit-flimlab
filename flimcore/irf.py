@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .settings import IRF_DIR
+IRF_DIR = Path(__file__).resolve().parent.parent / "irf-library"
 
 
 @dataclass

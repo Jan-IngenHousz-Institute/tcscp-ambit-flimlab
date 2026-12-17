@@ -16,7 +16,7 @@ What it does
 "Software gating" means there is no cable between the AMBIT and the Felix: the
 windows that overlap the flash are discarded afterwards. See README.md.
 
-Conventions verified on the real Felix (see flimgui/device.py):
+Conventions verified on the real Felix:
   * setBounds argument order is (left, binWidth, right) in seconds;
   * the counter vector has one entry per channel, index 0 = SYNC;
   * the callback always delivers 8192 bins, only the first n are real.
@@ -43,10 +43,10 @@ import serial.tools.list_ports
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
 if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))  # for flimgui.fitting (optional)
+    sys.path.insert(0, str(REPO_ROOT))  # for flimcore.fitting (optional)
 
 try:
-    from flimgui.fitting import fit_decay  # tail fit, no IRF needed
+    from flimcore.fitting import fit_decay  # tail fit, no IRF needed
 except Exception:  # scipy missing or repo moved
     fit_decay = None
 
@@ -330,7 +330,7 @@ def felix_usb_hint() -> str:
     if st["problem"] == CM_PROB_FAILED_INSTALL:
         return (
             "The Felix is plugged in but Windows has no driver for it: install TEDIEL's Felix WinUSB "
-            "driver (the phi2 GUI offers to do it; also at https://tediel.com/resources)."
+            "driver from https://tediel.com/resources."
         )
     if st["problem"]:
         return f"The Felix is plugged in but Windows reports problem code {st['problem']} for it (Device Manager)."

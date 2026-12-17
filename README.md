@@ -8,15 +8,15 @@ not change when chloroplasts move or the leaf's absorbance shifts.
 This repository runs an AMBIT fluorimeter and a FLIM LABS TCSPC set-up together, so one
 measurement gives phi2 from both the intensity and the lifetime.
 
-![AMBIT–TCSPC adapter](docs/ambit-tcscp-adapter.png)
-
 ## Versions
 
 Version 1 is the set-up this page describes. The laser and the SPAD reach the leaf through separate
-ports of the jig, and the laser runs freely at 80 MHz. Releases numbered 1.x belong to it.
+ports of the jig, and the laser runs freely at 80 MHz. Releases numbered 1.x belong to it. Its
+architecture page and adapter picture stay in
+[v1.0.0](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/tree/v1.0.0).
 
 Version 2 is in preparation. One bifurcated fibre replaces the two ports, and a Raspberry Pi Pico
-gates the laser in short bursts.
+gates the laser in short bursts. [docs/optical-jig-v2](docs/optical-jig-v2) describes the optics.
 
 ## Wiring
 
@@ -31,26 +31,13 @@ gates the laser in short bursts.
 The SPAD saturates during the actinic light, above about 3 Mcps. So during the saturating flash the
 AMBIT stops its light for about 10 ms, and the Felix records the decay histogram in that gap.
 
-## Get the phi2 GUI
+## Version 1 app
 
-The phi2 GUI runs the actinic-pauses measurement of notebook 4, shows its results and uploads each
-run to openJII.
-
-Download the zip for your computer from the
-[latest release](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/releases/latest),
-extract all of it and read `README.txt` inside. Each zip holds everything the app needs, Python and
-TEDIEL's `pylibtdc` included, so you install nothing else.
-
-| Computer | Zip | Drives the Felix |
-| --- | --- | --- |
-| Windows 10 or 11, 64-bit | `phi2gui-v<version>-win64.zip` | Yes. On first use the app offers to install the Felix's WinUSB driver. |
-| Linux x64 with glibc 2.35 or newer | `phi2gui-v<version>-linux-x64.zip` | Yes, after a udev rule that `README.txt` gives. Nobody has measured with it yet. |
-| macOS on Apple silicon | `phi2gui-v<version>-macos-arm64.zip` | No. TEDIEL ships no macOS library, so a Mac only opens and uploads saved runs. |
-
-The Felix itself still needs a valid TEDIEL licence. The app ships the IRF from `irf-library/` as
-its default, and "Add IRF file..." takes another TDC-Software export. Every run gets a "Raw data"
-tab and a `raw.png`, also when the fits fail. The app refuses a run whose Felix window is longer
-than half a pause.
+Version 1's phi2 GUI ran the actinic-pauses measurement of notebook 4 and uploaded each run to
+openJII. It is no longer on `main`. Download it from
+[v1.0.0](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/releases/tag/v1.0.0). The
+[v1.0.0 README](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/blob/v1.0.0/README.md)
+explains how to install it and how to upload. Version 2 gets a new app.
 
 ## Run from source
 
@@ -68,43 +55,7 @@ with `uv run`, for example `uv run pytest` or `uv run python scripts/ambit-gate/
 pick `.venv` as the notebook kernel. `uv add <package>` adds a package and updates `uv.lock`. Commit
 both files.
 
-On Windows, double-clicking `phi2gui.bat` sets up `.venv` on first use and starts the phi2 GUI.
-Without uv it falls back to an installed Python 3.13. From a terminal, run
-`uv run python -m phi2gui` in `scripts/ambit-gate`.
-
 Close TDC-Software before measuring. Only one program can open the Felix at a time.
-
-## Upload to openJII
-
-Uploading needs a personal API key, made in the openJII web app under Platform > Account > API
-keys, and an experiment you are a member of.
-
-Each run becomes one row of an upload table in the experiment, named `ambit_tcspc_runs` by default.
-The row holds the metadata, the phi2 results and the fits as nested structures, and the AMBIT trace
-and the Felix windows as nested arrays, such as `ambit_points.ratio` and `felix_windows.counts`.
-
-Appending to an existing table needs contribute access. The first upload creates the table, and that
-needs manage access, which experiment admins have. A member who is not an admin gets "there is no
-upload table ... creating one needs manage access". An admin then uploads the first run under that
-table name, and everyone's uploads append to it from then on. Tables made by GUI versions up to
-0.1.2 held one row per AMBIT sample and per Felix window and cannot take the new rows, so the GUI
-switches to the new default name once.
-
-"Felix histograms" sets how much of each Felix window goes into the row:
-
-| Choice | Bins | Row size for a 5 s run |
-| --- | --- | --- |
-| 47 ps bins, the default | 266 per window, each the sum of 20 raw bins | about 0.8 MB |
-| Full resolution | every raw 2.34 ps bin, about 5300 per window | about 13 MB |
-| None | results and the AMBIT trace only | about 20 kB |
-
-`felix_windows.rebin` and `felix_windows.bin_ps` say which one a row holds. openJII stores a
-full-resolution row whole. A 13 MB run uploaded to openJII dev came back from SQL with every count.
-The experiment's Data page cannot list a table that holds such a row yet. It answers "This page
-holds more data than one read can return". So send full-resolution runs to a table of their own,
-such as `ambit_tcspc_runs_full`, and read them with SQL, a notebook or an export. A full-resolution
-row above 16 MiB, from a run much longer than 5 s, goes up with 47 ps bins instead, and the log
-says so.
 
 ## Files
 
@@ -122,7 +73,6 @@ All in `scripts/ambit-gate/`.
 | `ambit_pause.py` | Actinic pauses, with ordinary arrun lines and dark pauses, 5 ms Felix histograms, SPAD recovery and decays per pause |
 | `4_ambit_gate_2.ipynb` | Step-by-step notebook for the actinic-pause run |
 | `reconv.py` | IRF reconvolution fit with 2 exponentials over the whole decay and its rise, Poisson likelihood, and its plot |
-| `phi2gui/` | The phi2 GUI |
 | `runs/<timestamp>/` | Output of each run, not in git |
 
 ## Command line
@@ -157,9 +107,9 @@ pulses, about 70 µs each, reach the SPAD, and they add a flat background too sm
 
 ## Developing
 
-[docs/](docs/README.md) explains how the pieces fit, the openJII upload and the release pipeline.
+[docs/](docs/README.md) lists the developer pages and the vendor manuals.
 Agents start at [AGENTS.md](AGENTS.md).
 
 Changes reach `main` only through a pull request whose title is a Conventional Commit, such as
 `fix(upload): keep each record with its run`. The title decides the next release, and lint, tests
-and the three builds must pass first. [docs/releasing.md](docs/releasing.md) has the details.
+and the tests on three platforms must pass first. [docs/releasing.md](docs/releasing.md) has the details.

@@ -1,5 +1,5 @@
-# Lint, format and tests on every pull request and every push to main. Both jobs are required
-# checks on main, next to the PR title check and the three builds of gui-release.yml.
+# Lint, format and tests on every pull request and every push to main. Every job here is a required
+# check on main, next to the PR title and release standard checks.
 name: ci
 
 on:
@@ -34,6 +34,33 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --no-sync pytest -q
+
+  # The main ruleset requires these three checks by name. Version 1 built its app here. Version 2 has
+  # no app yet, so each job runs the tests on its platform and builds nothing. docs/releasing.md says
+  # how to bring the build and release workflow back from v1.0.0.
+  build:
+    name: Build (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win64
+          - os: ubuntu-22.04
+            platform: linux-x64
+          - os: macos-15
+            platform: macos-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

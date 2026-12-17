@@ -1,14 +1,14 @@
 # Documentation
 
-The repository's [README](../README.md) covers using the set-up: wiring, the measurement, the phi2
-GUI and installing it. The pages here cover changing it.
+The repository's [README](../README.md) covers using the set-up: wiring, the measurement and
+running the code. The pages here cover changing it.
 
 | Page | Read it when |
 | --- | --- |
 | [optical-jig-v2](optical-jig-v2) | You work on version 2 and need its optics: one bifurcated fibre for the laser and the SPAD |
-| [architecture.md in v1.0.0](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/blob/v1.0.0/docs/architecture.md) | You change the version 1 library, the phi2 GUI or flimgui and need to know how the pieces fit, what a run folder holds or where settings live |
-| [openjii-upload.md](openjii-upload.md) | You touch what the phi2 GUI uploads, or test an upload against openJII |
-| [releasing.md](releasing.md) | You want a new standalone build, change the packaging, or move to a new pylibtdc |
+| [architecture.md in v1.0.0](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/blob/v1.0.0/docs/architecture.md) | You change the library in `scripts/ambit-gate`, or want to know how the version 1 GUIs worked |
+| [openjii-upload.md in v1.0.0](https://github.com/Jan-IngenHousz-Institute/tcscp-ambit-flimlab/blob/v1.0.0/docs/openjii-upload.md) | You design version 2's upload and want the platform's rules and how version 1 met them |
+| [releasing.md](releasing.md) | You open a pull request, bring the release pipeline back, or move to a new pylibtdc |
 
 Agents start at [AGENTS.md](../AGENTS.md).
 
@@ -22,5 +22,5 @@ Agents start at [AGENTS.md](../AGENTS.md).
 | `PLD-manual.pdf` | The FLIM LABS picosecond pulsed fibre-coupled laser |
 | `SPAD-manual.pdf` | The FLIM LABS SPAD-050-C-B-FC single-photon detector |
 
-TEDIEL's installers stay out of git. `build_phi2gui.bat` and the release workflow download
-`Felix_WinUSB_driver.exe` into this folder from https://tediel.com/resources.
+TEDIEL's installers stay out of git. `packaging/fetch_driver.py` downloads
+`Felix_WinUSB_driver.exe` into this folder and checks its SHA-256.
